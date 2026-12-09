@@ -1,0 +1,28 @@
+name: Runtime Drift
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+concurrency:
+  group: runtime-drift
+  cancel-in-progress: true
+
+jobs:
+  drift:
+    runs-on: [self-hosted, spotify]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Check the running client
+        env:
+          SPICETIFY_CDP_PORT: "9222"
+        run: bun run drift

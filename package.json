@@ -1,0 +1,22 @@
+{
+  "name": "hooks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fmt": "oxfmt -c .oxfmtrc.json",
+    "lint": "oxlint -c .oxlintrc.json",
+    "check": "tsc --noEmit && bun scripts/check-actions.ts && bun scripts/check-layout.mjs",
+    "install": "bun run scripts/transpile.mjs",
+    "test": "bun run check",
+    "drift": "bun run tools/drift.ts",
+    "typegen": "bun run scripts/typegen.ts",
+    "set-version": "bun run scripts/set-version.mjs",
+    "ci:release": "bun run scripts/transpile.mjs release"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "bun@1.4.4"
+}

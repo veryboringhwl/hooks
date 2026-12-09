@@ -12,14 +12,18 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: denoland/setup-deno@v2
+      - uses: oven-sh/setup-bun@v2
+      - name: Install
+        run: bun install --frozen-lockfile
       - parallel:
           - name: Check formatting
-            run: deno run -A npm:oxfmt --check
+            run: bun run fmt --check
           - name: Lint
-            run: deno run -A npm:oxlint --deny-warnings
+            run: bun run lint
           - name: Type check
-            run: deno check
+            run: bun run check
+          - name: Release build
+            run: bun run ci:release
 
   analyze:
     name: Analyze (${{ matrix.language }})

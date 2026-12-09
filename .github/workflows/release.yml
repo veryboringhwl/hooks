@@ -7,10 +7,10 @@ on:
         description: "Release version (without v prefix)"
         required: true
       spotify_min:
-        description: "Minimum Spotify version (e.g. 1.2.92)"
+        description: "Minimum supported Spotify version (for example 1.3.12)"
         required: true
       spotify_max:
-        description: "Maximum Spotify version (e.g. 1.2.95, or 'latest' for open-ended)"
+        description: "Maximum supported Spotify version, or 'latest'"
         required: true
 
 jobs:
@@ -23,16 +23,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Install Deno
-        uses: denoland/setup-deno@v2
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Check
+        run: |
+          bun run lint
+          bun run check
+
+      - name: Set hooks version
+        run: bun run set-version ${{ inputs.tag }}
 
       - name: Compile TypeScript
-        run: deno task ci:release
+        run: bun run ci:release
 
       # pacman on arch linux uses lvl 20
       # but 20-22 isnt multithreaded and takes ages
       - name: Package hooks into tar.zst
         run: tar -I 'zstd -19 -T0' -cf hooks.tar.zst -C dist .
+
+      - name: Checksum
+        run: sha256sum hooks.tar.zst > hooks.tar.zst.sha256
 
       - name: Release
         uses: softprops/action-gh-release@v3
@@ -41,5 +55,7 @@ jobs:
           body: |
             spotify_min: ${{ inputs.spotify_min }}
             spotify_max: ${{ inputs.spotify_max }}
-          files: hooks.tar.zst
+          files: |
+            hooks.tar.zst
+            hooks.tar.zst.sha256
           fail_on_unmatched_files: true

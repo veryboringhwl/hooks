@@ -30,7 +30,7 @@ jobs:
       - name: Bump version
         id: version
         run: |
-          CURRENT=$(grep -oP 'export const HOOKS_VERSION = "\K[^"]+' static.ts)
+          CURRENT=$(grep -oP 'export const HOOKS_VERSION = "\K[^"]+' env.ts)
           IFS='.' read -r major minor patch <<< "$CURRENT"
           case "${{ inputs.bump }}" in
             major) major=$((major + 1)); minor=0; patch=0 ;;
@@ -38,7 +38,7 @@ jobs:
             patch) patch=$((patch + 1)) ;;
           esac
           NEW_VERSION="$major.$minor.$patch"
-          sed -i "s/export const HOOKS_VERSION = \"[^\"]*\"/export const HOOKS_VERSION = \"$NEW_VERSION\"/" static.ts
+          sed -i "s/export const HOOKS_VERSION = \"[^\"]*\"/export const HOOKS_VERSION = \"$NEW_VERSION\"/" env.ts
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
       - uses: IAreKyleW00t/verified-bot-commit@v2.3.3
